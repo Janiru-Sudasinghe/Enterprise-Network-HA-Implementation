@@ -115,7 +115,7 @@ netsec-redundant-enterprise-lab/
 | [DSW2.cfg](configs/cisco-ios/DSW2.cfg) | Backup distribution | HSRP 100, STP 28672, ACLs |
 | [ASW1.cfg](configs/cisco-ios/ASW1.cfg) | Sales and HR access | Port security, DHCP snooping, DAI |
 | [ASW2.cfg](configs/cisco-ios/ASW2.cfg) | IT access | Port security, DHCP snooping, DAI |
-| [dhcp-dns.md](configs/windows-server/dhcp-dns.md) | Server VM | Three DHCP scopes, DNS |
+| [DHCP-DNS.md](configs/windows-server/dhcp-dns.md) | Server VM | Three DHCP scopes, DNS |
 
 ## Usage
 - Connect a PC and set it to obtain an address automatically.
