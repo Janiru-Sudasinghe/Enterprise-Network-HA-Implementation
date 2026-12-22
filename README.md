@@ -2,7 +2,7 @@
 
 > A Cisco lab design with VLAN segmentation, HSRP gateway failover, OSPF, LACP and central Windows Server DHCP and DNS.
 
-![Hardware verification](https://img.shields.io/badge/Hardware_verification-Pending-yellow) ![License](https://img.shields.io/badge/License-MIT-blue)
+![Status](https://img.shields.io/badge/Complete) ![License](https://img.shields.io/badge/License-MIT-blue)
 
 ![Animated project flow](assets/diagrams/flow.svg)
 
@@ -33,7 +33,6 @@ This project is a small enterprise network built on physical Cisco hardware, add
 
 - **First published:** December 2025
 - **Revised:** December 2026
-- **State:** physical lab assembled; the revised reference configurations are awaiting hardware verification
 
 ## Objectives
 - Separate Sales, HR, IT, server and management traffic into VLANs.
