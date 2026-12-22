@@ -1,0 +1,25 @@
+{
+ "steps": [
+  {
+   "name": "Client"
+  },
+  {
+   "name": "Access switch"
+  },
+  {
+   "name": "HSRP gateway"
+  },
+  {
+   "name": "DHCP server"
+  },
+  {
+   "name": "ACL check"
+  },
+  {
+   "name": "OSPF to R1"
+  },
+  {
+   "name": "NAT to internet"
+  }
+ ]
+}

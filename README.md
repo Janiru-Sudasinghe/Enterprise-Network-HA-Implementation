@@ -1,119 +1,186 @@
-# Enterprise Network Infrastructure Implementation
+# Redundant Enterprise Network Lab
 
-![Status](https://img.shields.io/badge/Status-Completed-success)
-![Platform](https://img.shields.io/badge/Platform-Cisco_IOS_%7C_Windows_Server-blue)
-![Virtualization](https://img.shields.io/badge/Virtualization-VMware_Workstation-orange)
+> A Cisco lab design with VLAN segmentation, HSRP gateway failover, OSPF, LACP and central Windows Server DHCP and DNS.
 
-## 📌 Project Overview
-This project involves the design and physical implementation of a scalable enterprise network infrastructure. It simulates a corporate environment requiring High Availability (HA), security, and segmented traffic management.
+![Hardware verification](https://img.shields.io/badge/Hardware_verification-Pending-yellow) ![License](https://img.shields.io/badge/License-MIT-blue)
 
-The implementation includes the configuration of physical Cisco hardware (Routers and Switches) integrated with a virtualized server environment (VMware) to provide core network services like DHCP and DNS.
+![Animated project flow](assets/diagrams/flow.svg)
 
----
+## Table of Contents
+- [Overview](#overview)
+- [Objectives](#objectives)
+- [Architecture](#architecture)
+- [Workflow](#workflow)
+- [Tech Stack](#tech-stack)
+- [Repository Structure](#repository-structure)
+- [Prerequisites](#prerequisites)
+- [Setup Guide](#setup-guide)
+- [Configuration](#configuration)
+- [Usage](#usage)
+- [Detections and MITRE ATT&CK Mapping](#detections-and-mitre-attck-mapping)
+- [Testing and Results](#testing-and-results)
+- [Screenshots and Demo](#screenshots-and-demo)
+- [Troubleshooting](#troubleshooting)
+- [Security and Ethics](#security-and-ethics)
+- [Lessons Learned](#lessons-learned)
+- [Roadmap](#roadmap)
+- [References](#references)
+- [Author](#author)
+- [License](#license)
 
-## 🏗️ Architecture & Topology
+## Overview
+This project is a small enterprise network built on physical Cisco hardware, addressing gateway availability, departmental segmentation and central network services. It was designed and built individually.
 
-<p align="center">
-  <img src="./Images/network_diagram.jpg" width="600" alt="Network Topology Diagram">
-</p>
+- **First published:** December 2025
+- **Revised:** December 2026
+- **State:** physical lab assembled; the revised reference configurations are awaiting hardware verification
 
-### Hardware Components
-* **Routing:** 1x Cisco ISR Router (Main Gateway)
-* **Core/Distribution:** 2x Cisco Layer 3 Switches
-* **Access:** 2x Cisco Layer 2 Switches
-* **Endpoints:** 3x Host PCs (Simulating end-users)
-* **Server:** VMware Workstation Host running Windows Server 2019
+## Objectives
+- Separate Sales, HR, IT, server and management traffic into VLANs.
+- Keep a default gateway available if a distribution switch or its uplink fails.
+- Give every access switch redundant links to both distribution switches.
+- Serve DHCP and DNS from one Windows Server.
+- Restrict device management to the IT VLAN and keep Sales and HR apart.
 
----
+## Architecture
+![Animated 3D architecture diagram](assets/diagrams/architecture.svg)
 
-## ⚙️ Key Configurations & Technologies
+| Component | Role | Zone | Version |
+| --- | --- | --- | --- |
+| R1: Cisco 1941 | OSPF, NAT, internet edge | Edge | IOS 15.9(3)M |
+| DSW1: Catalyst 3650 | HSRP active, STP root | Distribution | IOS XE 16.12 |
+| DSW2: Catalyst 3650 | HSRP standby, secondary root | Distribution | IOS XE 16.12 |
+| ASW1, ASW2: Catalyst 2960-Plus | User access | Access | IOS 15.2(7)E |
+| Server VM | DHCP and DNS | Servers (VLAN 50) | Windows Server 2019 |
+| PC1, PC2, PC3 | Sales, HR and IT clients | Endpoints | Not applicable: test clients |
 
-### 1. Switching & VLANs
-* **VLAN Segmentation:** Created distinct broadcast domains for Departments (HR, IT, Sales) and Management.
-* **VTP (VLAN Trunking Protocol):** Configured for centralized VLAN management across the switched fabric.
-* **EtherChannel (LACP):** Implemented link aggregation between Layer 3 and Layer 2 switches to increase bandwidth and redundancy.
-* **Port Security:** Enabled sticky MAC addressing to prevent unauthorized access at the edge.
+Versions are the releases the configurations are written for. Each access switch uses one LACP channel to each distribution switch; Spanning Tree blocks the redundant path until it is needed.
 
-### 2. Routing & High Availability
-* **Inter-VLAN Routing:** Configured SVI (Switch Virtual Interfaces) on Layer 3 switches.
-* **OSPF (Open Shortest Path First):** Implemented Single-Area OSPF (Area 0) as the link-state dynamic routing protocol for efficient internal network reachability.
-* **HSRP (Hot Standby Router Protocol):** Configured on L3 switches to provide default gateway redundancy and failover capabilities.
-* **NAT (Network Address Translation):** Configured overload (PAT) for internet access.
+## Workflow
+![Animated 3D workflow diagram](assets/diagrams/workflow.svg)
 
-### 3. Services & Virtualization
-* **Hybrid Cloud Setup:** Integrated physical network with VMware Workstation Pro.
-* **DHCP Relay:** Windows Server configured as the centralized DHCP server; Helper addresses configured on SVI interfaces to relay requests across VLANs.
-* **Management:** SSH enabled for secure remote management; Syslog and TFTP servers configured for logging and backup.
-* **ACLs:** Extended Access Control Lists implemented to restrict traffic flow between specific departments and servers.
+1. **Client:** a PC connects to its access port.
+2. **Access switch:** port security, DHCP snooping and ARP inspection apply.
+3. **HSRP gateway:** the active switch relays the DHCP request.
+4. **DHCP server:** 192.168.50.10 returns a lease.
+5. **ACL check:** departmental rules filter the client's traffic.
+6. **OSPF to R1:** permitted external traffic is routed to the edge.
+7. **NAT to internet:** R1 translates the source address.
 
----
+## Tech Stack
+| Tool | Version | Purpose |
+| --- | --- | --- |
+| Cisco IOS | 15.9(3)M and 15.2(7)E | Router and access switches |
+| Cisco IOS XE | 16.12 | Distribution switches |
+| VMware Workstation Pro | Latest release at the time of the build | Server virtualisation |
+| Windows Server | 2019 | DHCP and DNS |
 
-## 📸 Physical Implementation Gallery
+Protocols: VLAN, 802.1Q, VTP, LACP, Rapid PVST+, HSRPv2, OSPFv2, OSPFv3, NAT overload, SSHv2, Syslog.
 
-<br>
-<p align="center">
-  <img src="./Images/Rack-Setup-Front.jpg" width="400" alt="Front Rack Setup">
-  <br>
-  <br>
-  <em>Figure 1: Front view of the rack configuration showing the Catalyst switches.</em>
-</p>
+## Repository Structure
+```
+netsec-redundant-enterprise-lab/
+├── README.md        # Project documentation
+├── LICENSE          # MIT licence
+├── SECURITY.md      # Security reporting
+├── CHANGELOG.md     # Change history
+├── .gitignore       # Files kept out of Git
+├── assets/          # Diagrams and lab photos
+├── configs/         # Cisco IOS and server settings
+├── detections/      # Not applicable
+├── scripts/         # Not applicable
+├── docs/            # Setup, workflow, troubleshooting
+└── tests/           # Consistency check and test plan
+```
 
-<p align="center">
-  <img src="./Images/Cabling-Rear.jpg" width="400" alt="Rear Cabling Detail">
-  <br>
-  <br>
-  <em>Figure 2: Detailed view of the structured cabling at the rear of the stack.</em>
-</p>
+## Prerequisites
+- Cisco 1941 router with a third Ethernet port (EHWIC-1GE-SFP-CU).
+- Two Catalyst 3650 switches with a licence that supports OSPF, OSPFv3 and HSRP.
+- Two Catalyst 2960-Plus switches, three PCs and console access.
+- A host running VMware Workstation Pro with a Windows Server 2019 VM.
+- Working knowledge of VLANs, routing and DHCP.
 
----
+## Setup Guide
+1. Cable the devices as listed in [docs/setup.md](docs/setup.md). Check: `show ip interface brief`.
+2. Configure DSW1 and DSW2. Check: `show etherchannel summary`.
+3. Configure ASW1 and ASW2. Check: `show vtp status` and `show interfaces trunk`.
+4. Confirm the gateways. Check: `show standby brief`.
+5. Configure R1. Check: `show ip ospf neighbor` and `show ip route`.
+6. Set up [DHCP and DNS](configs/windows-server/dhcp-dns.md). Check: `ipconfig /all` on a PC.
 
-## 🚀 How to Use
+## Configuration
+| File in configs/ | What it controls | Key settings |
+| --- | --- | --- |
+| [R1.cfg](configs/cisco-ios/R1.cfg) | Edge router | OSPF, NAT overload |
+| [DSW1.cfg](configs/cisco-ios/DSW1.cfg) | Primary distribution | HSRP 150, STP 24576, ACLs |
+| [DSW2.cfg](configs/cisco-ios/DSW2.cfg) | Backup distribution | HSRP 100, STP 28672, ACLs |
+| [ASW1.cfg](configs/cisco-ios/ASW1.cfg) | Sales and HR access | Port security, DHCP snooping, DAI |
+| [ASW2.cfg](configs/cisco-ios/ASW2.cfg) | IT access | Port security, DHCP snooping, DAI |
+| [dhcp-dns.md](configs/windows-server/dhcp-dns.md) | Server VM | Three DHCP scopes, DNS |
 
-The configuration files located in the `/configs` folder are sanitized outputs from the running-config of each device. You can view the specific command structures for each device layer below:
+## Usage
+- Connect a PC and set it to obtain an address automatically.
+- Manage devices over SSH from the IT VLAN only.
+- Check the active gateway with `show standby brief`.
+- Back up a device with `copy running-config tftp:` to 192.168.50.10 (needs a TFTP service on the server).
 
-### 📂 Configuration Quick Access
+## Detections and MITRE ATT&CK Mapping
+Not applicable: this is a network infrastructure lab and contains no detection rules.
 
+## Testing and Results
+| Test | Expected | Actual | Evidence link |
+| --- | --- | --- | --- |
+| Static configuration consistency | Addresses, trunks, VLANs and gateways agree | Passed | [Check script](tests/check_consistency.py) |
 
-  
-| Device Role | Hostname | Config File |
-| :--- | :--- | :--- |
-| **Core Router** | `R1` | [📄 View Core-Router-R1](./Configs/Core-Router-R1.md) |
-| **Distribution Switch 1** | `DSW1` | [📄 View L3-Switch-DSW1](./Configs/L3-Switch-DSW1.md) |
-| **Distribution Switch 2** | `DSW2` | [📄 View L3-Switch-DSW2](./Configs/L3-Switch-DSW2.md) |
-| **Access Switch 1** | `ASW1` | [📄 View L2-Switch-ASW1](./Configs/L2-Switch-ASW1.md) |
-| **Access Switch 2** | `ASW2` | [📄 View L2-Switch-ASW2](./Configs/L2-Switch-ASW2.md) |
+Hardware tests of the revised configurations have not been run yet. The planned cases are in [tests/README.md](tests/README.md).
 
+## Screenshots and Demo
+![Stack of two Catalyst switches and two other units beside a configuration workstation](assets/screenshots/rack-setup-front.jpg)
 
+*Lab equipment and configuration workstation.*
 
-### Deployment Instructions
-1.  **Review Logic:** Click the links above to inspect the specific command hierarchy (VLAN creation, OSPF/EIGRP config, HSRP standby groups).
-2.  **Simulation/Lab:** These configs can be copied directly into **Cisco Packet Tracer** or **GNS3** (with minor interface name adjustments depending on your module type).
-3.  **Physical Deployment:** For real hardware, ensure you wipe the current configuration (`write erase`) before pasting these commands via console.
+![Cisco router and switches joined with blue Ethernet cables](assets/screenshots/cabling-rear.jpg)
 
----
+*Router and switch cabling.*
 
-## 🏆 Learning Outcomes
-* Deployed a robust hierarchical network model (Core, Distribution, Access).
-* Mastered physical layer troubleshooting (cabling, interface status, duplex mismatches).
-* Successfully integrated virtualized server services (DHCP/DNS) into a physical routing domain.
+## Troubleshooting
+Common faults for this design:
 
----
+| Symptom | Likely cause | Check and fix |
+| --- | --- | --- |
+| EtherChannel suspended | Member or peer settings differ | `show etherchannel summary`; match mode, native VLAN and allowed VLANs |
+| Access switch has no VLANs | VTP domain or password mismatch, or trunk down | `show vtp status`, `show interfaces trunk` |
+| Both switches HSRP active | VLAN not passing between them | Check the DSW1 to DSW2 trunk with `show standby brief` |
+| No DHCP lease | Option 82 inserted, uplink untrusted or scope missing | `show ip dhcp snooping`; confirm relay and scope |
+| Static-address host loses traffic on a user VLAN | DAI has no binding for it | Use DHCP, or add an ARP ACL |
+| Access port drops frames | Port security violation | `show port-security interface`; clear the sticky address |
+| No OSPF neighbour | Passive interface, subnet or area mismatch | `show ip ospf interface brief` |
+| No internet | Missing default route or NAT | `show ip route`, `show ip nat translations` |
+| SSH refused | Client is not in VLAN 30 or no RSA key | `show ip ssh`, `show access-lists` |
 
-## 📂 Repository Structure
+## Security and Ethics
+This is a lab for equipment the author is authorised to use. Addresses are private or documentation ranges, `lab.example.com` is a reserved example domain, and all passwords are replaced with `<REDACTED>`. Earlier Git history holds default lab passwords, which must not be reused anywhere.
 
-The project files are organized as follows:
+## Lessons Learned
+Design takeaways:
+- A standard EtherChannel cannot span two independent switches, so each access switch needs one channel per distribution switch.
+- Gateway redundancy should track the uplink, not only the switch.
+- DHCP snooping, option 82 and relay settings have to be planned together.
 
-```text
-📦 Enterprise-Network-Implementation
- ┣ 📂 Configs                # Device configuration files (Sanitized & Documented)
- ┃ ┣ 📜 Core-Router-R1.md    
- ┃ ┣ 📜 L2-Switch-ASW1.md    
- ┃ ┣ 📜 L2-Switch-ASW2.md    
- ┃ ┣ 📜 L3-Switch-DSW1.md    
- ┃ ┗ 📜 L3-Switch-DSW2.md    
- ┣ 📂 Images                 # Physical implementation photos and diagrams
- ┃ ┣ 🖼️ Cabling-Rear.jpg     
- ┃ ┣ 🖼️ Rack-Setup-Front.jpg 
- ┃ ┗ 🖼️ network_diagram.jpg  
- ┗ 📜 README.md              # Project documentation and deployment guide
+Limitations: one router, one server link to DSW1 and one internet connection are single points of failure. IPv6 is internal only. The configurations are not yet hardware verified.
 
+## Roadmap
+- [ ] Verify the configurations on the hardware and record the results.
+- [ ] Capture command-line evidence.
+- [ ] Give the server a redundant connection.
+- [ ] Add NTP and SNMPv3 monitoring.
+
+## References
+- [Cisco recommended releases for Catalyst 2960, 3650 and related switches](https://www.cisco.com/c/en/us/support/docs/switches/catalyst-6500-series-switches/214946-recommended-releases-for-catalyst-2960-3.html)
+- [Cisco IOS 15.9M support page](https://www.cisco.com/c/en/us/support/ios-nx-os-software/ios-15-9m-t/series.html)
+
+## Author
+Janiru Sudasinghe: [GitHub](https://github.com/Janiru-Sudasinghe)
+
+## License
+Released under the [MIT License](LICENSE).
