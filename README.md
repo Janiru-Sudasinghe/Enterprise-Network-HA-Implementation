@@ -2,7 +2,7 @@
 
 > A Cisco lab design with VLAN segmentation, HSRP gateway failover, OSPF, LACP and central Windows Server DHCP and DNS.
 
-![Status](https://img.shields.io/badge/Complete) ![License](https://img.shields.io/badge/License-MIT-blue)
+![Project Status](https://img.shields.io/badge/Status-Completed-success) ![License](https://img.shields.io/badge/License-MIT-blue)
 
 ![Animated project flow](assets/diagrams/flow.svg)
 
