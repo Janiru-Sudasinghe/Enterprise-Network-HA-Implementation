@@ -131,7 +131,7 @@ Not applicable: this is a network infrastructure lab and contains no detection r
 | --- | --- | --- | --- |
 | Static configuration consistency | Addresses, trunks, VLANs and gateways agree | Passed | [Check script](tests/check_consistency.py) |
 
-Hardware tests of the revised configurations have not been run yet. The planned cases are in [tests/README.md](tests/README.md).
+Hardware tests of the revised configurations have not been saved.
 
 ## Screenshots and Demo
 ![Stack of two Catalyst switches and two other units beside a configuration workstation](assets/screenshots/rack-setup-front.jpg)
