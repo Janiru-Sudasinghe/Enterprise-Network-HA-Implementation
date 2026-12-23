@@ -179,7 +179,7 @@ Limitations: one router, one server link to DSW1 and one internet connection are
 - [Cisco IOS 15.9M support page](https://www.cisco.com/c/en/us/support/ios-nx-os-software/ios-15-9m-t/series.html)
 
 ## Author
-Janiru Sudasinghe: [GitHub](https://github.com/Janiru-Sudasinghe)
+**Janiru Sudasinghe**: [GitHub](https://github.com/Janiru-Sudasinghe) · [LinkedIn](https://www.linkedin.com/in/janiru-sudasinghe/)
 
 ## License
 Released under the [MIT License](LICENSE).
